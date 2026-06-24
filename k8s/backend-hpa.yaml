@@ -1,0 +1,22 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: backend-hpa
+  namespace: tienda
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: tienda-backend
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          # Umbral 50%: justificación -> el backend hace consultas cortas a MySQL,
+          # con picos breves de CPU. 50% da margen para absorber tráfico extra
+          # sin esperar a que el pod esté saturado, evitando degradación de respuesta.
+          averageUtilization: 50
